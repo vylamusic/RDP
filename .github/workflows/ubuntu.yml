@@ -12,7 +12,7 @@ jobs:
       - name: Install Desktop and RDP
         run: |
           sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xfce4 xfce4-terminal dbus-x11 xorgxrdp xrdp
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ssl-cert xfce4 xfce4-terminal dbus-x11 xorgxrdp xrdp
 
       - name: Create User
         env:
