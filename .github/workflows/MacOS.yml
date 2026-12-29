@@ -42,6 +42,9 @@ jobs:
 
       - name: Keep Alive
         run: |
+          sudo pmset -a displaysleep 0 sleep 0
+          caffeinate -u -t 5
+          caffeinate -d -i -s &
           echo "Address: $("$(brew --prefix)/bin/tailscale" ip -4):5900"
           echo "Username: rdp"
           while true; do
