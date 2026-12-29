@@ -34,6 +34,10 @@ jobs:
           RDP_PASSWORD: ${{ secrets.RDP_PASSWORD }}
         run: |
           $password = $env:RDP_PASSWORD
+          if ([string]::IsNullOrEmpty($password)) {
+              Write-Error "RDP_PASSWORD secret is empty. Add it as a repository secret."
+              exit 1
+          }
           $securePass = ConvertTo-SecureString $password -AsPlainText -Force
           New-LocalUser -Name "RDP" -Password $securePass -AccountNeverExpires
           Add-LocalGroupMember -Group "Administrators" -Member "RDP"
