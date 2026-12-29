@@ -26,9 +26,6 @@ jobs:
           netsh advfirewall firewall add rule name="RDP-Tailscale" `
             dir=in action=allow protocol=TCP localport=3389 remoteip=100.64.0.0/10
 
-          # (Optional) Restart the Remote Desktop service to ensure changes take effect
-          Restart-Service -Name TermService -Force
-
       - name: Create RDP User with Secure Password
         env:
           RDP_PASSWORD: ${{ secrets.RDP_PASSWORD }}
