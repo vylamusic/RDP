@@ -88,11 +88,34 @@ jobs:
           }
           Write-Host "TCP connectivity successful!"
 
+      - name: Start Web Desktop
+        env:
+          VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrEmpty($env:VNC_PASSWORD)) {
+              Write-Error "VNC_PASSWORD secret is empty. Add it as a repository secret."
+              exit 1
+          }
+          choco install tightvnc -y --no-progress --install-arguments="ADDLOCAL=Server SET_USEVNCAUTHENTICATION=1 VALUE_OF_USEVNCAUTHENTICATION=1 SET_PASSWORD=1 VALUE_OF_PASSWORD=$env:VNC_PASSWORD SET_ALLOWLOOPBACK=1 VALUE_OF_ALLOWLOOPBACK=1 SET_LOOPBACKONLY=1 VALUE_OF_LOOPBACKONLY=1"
+          Restart-Service -Name tvnserver -Force
+
+          python -m pip install websockify
+          Invoke-WebRequest -Uri "https://github.com/novnc/noVNC/archive/refs/tags/v1.5.0.zip" -OutFile "$env:TEMP\novnc.zip"
+          Expand-Archive "$env:TEMP\novnc.zip" -DestinationPath "C:\novnc" -Force
+
+          netsh advfirewall firewall add rule name="noVNC-Tailscale" `
+            dir=in action=allow protocol=TCP localport=6080 remoteip=100.64.0.0/10
+
+          Start-Process python -ArgumentList "-m", "websockify", "--web", "C:\novnc\noVNC-1.5.0", "$($env:TAILSCALE_IP):6080", "127.0.0.1:5900"
+          Start-Sleep -Seconds 5
+          Invoke-WebRequest -Uri "http://$($env:TAILSCALE_IP):6080/vnc.html" -UseBasicParsing | Out-Null
+
       - name: Maintain Connection
         run: |
           Write-Host "`n=== RDP ACCESS ==="
           Write-Host "Address: $env:TAILSCALE_IP"
           Write-Host "Username: RDP"
+          Write-Host "Web: http://$($env:TAILSCALE_IP):6080/vnc.html"
           Write-Host "Password: $(echo $env:RDP_CREDS)"
           Write-Host "==================`n"
 
