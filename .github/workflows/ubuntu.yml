@@ -5,14 +5,14 @@ on:
 
 jobs:
   ubuntu-rdp:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
 
     steps:
       - name: Install Desktop and RDP
         run: |
           sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ssl-cert xfce4 xfce4-terminal dbus-x11 xorgxrdp xrdp
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ssl-cert xfce4 xfce4-terminal dbus-x11 dbus-user-session xfconf xfce4-session xorgxrdp xrdp
 
       - name: Create User
         env:
@@ -23,7 +23,7 @@ jobs:
           fi
           sudo useradd -m -s /bin/bash -G sudo rdp
           echo "rdp:$RDP_PASSWORD" | sudo chpasswd
-          printf '%s\n' 'unset DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR' 'export XDG_CONFIG_DIRS=/etc/xdg' 'exec dbus-launch --exit-with-session startxfce4' | sudo tee /home/rdp/.xsession
+          printf '%s\n' 'unset DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR' 'exec startxfce4' | sudo tee /home/rdp/.xsession
           sudo chown rdp:rdp /home/rdp/.xsession
 
       - name: Start RDP
